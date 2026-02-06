@@ -1,0 +1,27 @@
+﻿@model List<NotificationTemplateDto>
+
+<div class="container mt-4">
+    <h3>Notification Templates</h3>
+
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Channel</th>
+                <th>Content</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var t in Model)
+            {
+                <tr>
+                    <td>@t.TemplateId</td>
+                    <td>@t.Name</td>
+                    <td>@t.Channel</td>
+                    <td>@t.Content</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

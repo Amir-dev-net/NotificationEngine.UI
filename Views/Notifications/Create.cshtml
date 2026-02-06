@@ -1,0 +1,35 @@
+﻿@model NotificationDto
+
+<div class="container mt-4">
+    <h3>Send Notification</h3>
+
+    <form method="post">
+        <div class="mb-3">
+            <label>Template ID</label>
+            <input class="form-control" asp-for="template_id" />
+        </div>
+
+        <div class="mb-3">
+            <label>Recipient</label>
+            <input class="form-control" asp-for="Recipient" />
+        </div>
+
+        <div class="mb-3">
+            <label>Channel</label>
+            <select class="form-control" asp-for="Channel">
+                <option>Email</option>
+                <option>SMS</option>
+                <option>WhatsApp</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label>Data (JSON)</label>
+            <textarea class="form-control" rows="4" name="Data">
+{ "name": "Amir", "otp": "123456" }
+            </textarea>
+        </div>
+
+        <button class="btn btn-primary">Send</button>
+    </form>
+</div>
