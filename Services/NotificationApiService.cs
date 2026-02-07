@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using NotificationEngine.UI.Models;
+using NotificationEngine.ViewModels;
 
 namespace NotificationEngine.UI.Services
 {

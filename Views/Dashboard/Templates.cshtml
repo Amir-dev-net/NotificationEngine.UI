@@ -1,0 +1,393 @@
+@model IEnumerable<NotificationEngine.ViewModels.NotificationTemplateDto>
+@{
+    ViewData["Title"] = "Templates";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Templates</h2>
+        <p class="page-subtitle">@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button onclick="window.location.reload()" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"/>
+                <polyline points="1 20 1 14 7 14"/>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+            Refresh
+        </button>
+        <button onclick="openModal()" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Create Template
+        </button>
+    </div>
+</div>
+
+<!-- Templates Grid -->
+<div class="templates-grid">
+    @if (Model.Any())
+    {
+        @foreach (var template in Model)
+        {
+            <div class="template-card">
+                <div class="template-header">
+                    <div class="template-info">
+                        <div class="template-id">TEMPLATE #@template.TemplateId</div>
+                        <h3 class="template-name">@template.Name</h3>
+                    </div>
+                    <span class="channel-badge channel-@template.Channel.ToLower()">
+                        @if (template.Channel == "Email")
+                        {
+                            <span>📧</span>
+                        }
+                        else if (template.Channel == "SMS")
+                        {
+                            <span>💬</span>
+                        }
+                        else
+                        {
+                            <span>🔔</span>
+                        }
+                        @template.Channel
+                    </span>
+                </div>
+
+                <div class="template-content">
+                    <pre>@template.Content</pre>
+                </div>
+
+                <div class="template-footer">
+                    <div class="template-meta">
+                        Created: @template.CreatedAt.ToString("d")
+                    </div>
+                    <div class="template-meta-separator">•</div>
+                    <div class="template-meta">
+                        Updated: @template.UpdatedAt.ToString("d")
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <h3>No templates yet</h3>
+            <p>Create your first notification template to get started</p>
+            <button onclick="openModal()" class="btn btn-primary">Create Template</button>
+        </div>
+    }
+</div>
+
+<!-- Create Modal -->
+<div id="createModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Create Template</h2>
+            <button onclick="closeModal()" class="close-btn">&times;</button>
+        </div>
+        <form asp-action="CreateTemplate" method="post">
+            <div class="form-group">
+                <label>Template Name <span class="required">*</span></label>
+                <input type="text" name="Name" class="form-control" placeholder="Welcome Email" required />
+            </div>
+
+            <div class="form-group">
+                <label>Channel <span class="required">*</span></label>
+                <select name="Channel" class="form-control" required>
+                    <option value="Email">Email</option>
+                    <option value="SMS">SMS</option>
+                    <option value="WhatsApp">WhatsApp</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Content <span class="required">*</span></label>
+                <textarea name="Content" class="form-control code-input" rows="8" placeholder="Hello {{name}}, your code is {{code}}" required></textarea>
+                <small class="form-hint">Use {{variableName}} for placeholders</small>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create Template</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .templates-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 24px;
+    }
+
+    .template-card {
+        background: rgba(15, 20, 35, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 24px;
+        backdrop-filter: blur(12px);
+        transition: all 0.2s ease;
+        animation: slideIn 0.4s ease both;
+    }
+
+    .template-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+        border-color: rgba(102, 126, 234, 0.3);
+    }
+
+    .template-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 16px;
+    }
+
+    .template-id {
+        font-size: 11px;
+        color: #6b7280;
+        font-weight: 700;
+        margin-bottom: 8px;
+        letter-spacing: 0.5px;
+    }
+
+    .template-name {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0;
+        color: #e4e7eb;
+    }
+
+    .channel-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        background: rgba(102, 126, 234, 0.1);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        color: #667eea;
+    }
+
+    .template-content {
+        background: rgba(0, 0, 0, 0.2);
+        padding: 16px;
+        border-radius: 10px;
+        margin-bottom: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        max-height: 150px;
+        overflow: auto;
+    }
+
+    .template-content pre {
+        margin: 0;
+        font-family: 'Monaco', 'Consolas', monospace;
+        font-size: 13px;
+        color: #9ca3af;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+    .template-footer {
+        display: flex;
+        gap: 8px;
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    .template-meta-separator {
+        color: #374151;
+    }
+
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 80px 20px;
+        color: #6b7280;
+    }
+
+    .empty-state svg {
+        margin-bottom: 24px;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        font-size: 24px;
+        color: #9ca3af;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        margin-bottom: 24px;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(8px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: linear-gradient(135deg, #0f1419 0%, #1a1f3a 100%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 32px;
+        max-width: 600px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        animation: slideIn 0.3s ease;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+
+    .modal-header h2 {
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        color: #9ca3af;
+        font-size: 32px;
+        cursor: pointer;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        padding: 0;
+        line-height: 1;
+    }
+
+    .close-btn:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #9ca3af;
+        margin-bottom: 8px;
+        letter-spacing: 0.3px;
+    }
+
+    .required {
+        color: #ef4444;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 16px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        color: #e4e7eb;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: rgba(102, 126, 234, 0.5);
+    }
+
+    .code-input {
+        font-family: 'Monaco', 'Consolas', monospace;
+        resize: vertical;
+    }
+
+    .form-hint {
+        display: block;
+        font-size: 12px;
+        color: #6b7280;
+        margin-top: 8px;
+    }
+
+    .modal-footer {
+        display: flex;
+        gap: 12px;
+        margin-top: 32px;
+    }
+
+    .modal-footer .btn {
+        flex: 1;
+    }
+
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .templates-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    function openModal() {
+        document.getElementById('createModal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('createModal').classList.remove('active');
+    }
+
+    document.addEventListener('click', function(event) {
+        const modal = document.getElementById('createModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+</script>

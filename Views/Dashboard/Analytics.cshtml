@@ -1,0 +1,397 @@
+@model NotificationEngine.ViewModels.AnalyticsViewModel
+@{
+    ViewData["Title"] = "Analytics";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Analytics</h2>
+        <p class="page-subtitle">@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button onclick="window.location.reload()" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Analytics Cards -->
+<div class="analytics-grid">
+    <!-- Channel Distribution -->
+    <div class="analytics-card">
+        <h3 class="analytics-title">Channel Distribution</h3>
+        <div class="channel-stats">
+            @if (Model.ChannelStatistics.Any())
+            {
+                @foreach (var stat in Model.ChannelStatistics)
+                {
+                    <div class="channel-stat-item">
+                        <div class="channel-stat-header">
+                            <span class="channel-badge channel-@stat.Channel.ToLower()">
+                                @if (stat.Channel == "Email")
+                                {
+                                    <span>📧</span>
+                                }
+                                else if (stat.Channel == "SMS")
+                                {
+                                    <span>💬</span>
+                                }
+                                else
+                                {
+                                    <span>🔔</span>
+                                }
+                                @stat.Channel
+                            </span>
+                            <span class="channel-count">@stat.Count</span>
+                        </div>
+                        <div class="channel-progress">
+                            <div class="channel-progress-bar" style="width: @stat.Percentage%"></div>
+                        </div>
+                        <div class="channel-percentage">@stat.Percentage% of total</div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-message">No channel data available</div>
+            }
+        </div>
+    </div>
+
+    <!-- Status Breakdown -->
+    <div class="analytics-card">
+        <h3 class="analytics-title">Status Breakdown</h3>
+        <div class="status-stats">
+            @if (Model.StatusStatistics.Any())
+            {
+                @foreach (var stat in Model.StatusStatistics)
+                {
+                    var color = stat.Status == "Sent" ? "#10b981" :
+                    stat.Status == "Pending" ? "#f59e0b" : "#ef4444";
+
+                    <div class="status-stat-item">
+                        <div class="status-stat-content">
+                            <div class="status-stat-value" style="color: @color">@stat.Count</div>
+                            <div class="status-stat-label">@stat.Status</div>
+                            <div class="status-stat-percentage">@stat.Percentage% of total</div>
+                        </div>
+                        <div class="status-stat-ring">
+                            <svg width="80" height="80">
+                                <circle class="ring-bg" cx="40" cy="40" r="35" />
+                                <circle class="ring-progress" cx="40" cy="40" r="35"
+                                        style="stroke: @color; stroke-dasharray: @(220 * stat.Percentage / 100) 220" />
+                            </svg>
+                            <div class="ring-percentage">@stat.Percentage%</div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-message">No status data available</div>
+            }
+        </div>
+    </div>
+
+    <!-- Overall Statistics -->
+    <div class="analytics-card full-width">
+        <h3 class="analytics-title">Overall Performance</h3>
+        <div class="overall-stats">
+            <div class="overall-stat">
+                <div class="overall-stat-icon" style="background: rgba(102, 126, 234, 0.1); color: #667eea;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                </div>
+                <div class="overall-stat-content">
+                    <div class="overall-stat-value">@Model.TotalNotifications</div>
+                    <div class="overall-stat-label">Total Notifications</div>
+                </div>
+            </div>
+
+            <div class="overall-stat">
+                <div class="overall-stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                        <polyline points="17 6 23 6 23 12" />
+                    </svg>
+                </div>
+                <div class="overall-stat-content">
+                    <div class="overall-stat-value">@Model.SuccessRate%</div>
+                    <div class="overall-stat-label">Success Rate</div>
+                </div>
+            </div>
+
+            <div class="overall-stat">
+                <div class="overall-stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                </div>
+                <div class="overall-stat-content">
+                    <div class="overall-stat-value">@(Model.StatusStatistics.FirstOrDefault(s => s.Status == "Pending")?.Count ?? 0)</div>
+                    <div class="overall-stat-label">In Queue</div>
+                </div>
+            </div>
+
+            <div class="overall-stat">
+                <div class="overall-stat-icon" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="15" y1="9" x2="9" y2="15" />
+                        <line x1="9" y1="9" x2="15" y2="15" />
+                    </svg>
+                </div>
+                <div class="overall-stat-content">
+                    <div class="overall-stat-value">
+                        @(Model.StatusStatistics.FirstOrDefault(s => s.Status == "Failed")?.Count ?? 0)
+                    </div>
+                    <div class="overall-stat-label">Failed</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 24px;
+    }
+
+    .analytics-card {
+        background: rgba(15, 20, 35, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 32px;
+        backdrop-filter: blur(12px);
+        animation: slideIn 0.4s ease both;
+    }
+
+        .analytics-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+    .analytics-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 24px;
+        color: #e4e7eb;
+    }
+
+    /* Channel Stats */
+    .channel-stats {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .channel-stat-item {
+        padding: 20px;
+        background: rgba(102, 126, 234, 0.05);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        border-radius: 12px;
+    }
+
+    .channel-stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .channel-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        background: rgba(102, 126, 234, 0.1);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        color: #667eea;
+    }
+
+    .channel-count {
+        font-size: 24px;
+        font-weight: 700;
+        color: #667eea;
+    }
+
+    .channel-progress {
+        height: 8px;
+        background: rgba(102, 126, 234, 0.1);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 8px;
+    }
+
+    .channel-progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        transition: width 0.5s ease;
+    }
+
+    .channel-percentage {
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    /* Status Stats */
+    .status-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+    }
+
+    .status-stat-item {
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .status-stat-content {
+        flex: 1;
+    }
+
+    .status-stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .status-stat-label {
+        font-size: 14px;
+        color: #9ca3af;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .status-stat-percentage {
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    .status-stat-ring {
+        position: relative;
+        width: 80px;
+        height: 80px;
+    }
+
+    .ring-bg {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.05);
+        stroke-width: 8;
+    }
+
+    .ring-progress {
+        fill: none;
+        stroke-width: 8;
+        stroke-linecap: round;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+        transition: stroke-dasharray 0.5s ease;
+    }
+
+    .ring-percentage {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 16px;
+        font-weight: 700;
+        color: #e4e7eb;
+    }
+
+    /* Overall Stats */
+    .overall-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 24px;
+    }
+
+    .overall-stat {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        transition: all 0.2s ease;
+    }
+
+        .overall-stat:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+    .overall-stat-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .overall-stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #e4e7eb;
+        margin-bottom: 4px;
+    }
+
+    .overall-stat-label {
+        font-size: 13px;
+        color: #9ca3af;
+        font-weight: 600;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 40px;
+        color: #6b7280;
+    }
+
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .analytics-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .status-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .overall-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

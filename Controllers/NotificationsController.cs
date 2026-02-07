@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using NotificationEngine.UI.Models;
+using NotificationEngine.ViewModels;
 using System.Text;
 using System.Text.Json;
 

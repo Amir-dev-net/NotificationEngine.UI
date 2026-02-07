@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using NotificationEngine.UI.Models;
 using NotificationEngine.UI.Services;
+using NotificationEngine.ViewModels;
 using System.Text.Json;
 
 namespace NotificationEngine.UI.Controllers
